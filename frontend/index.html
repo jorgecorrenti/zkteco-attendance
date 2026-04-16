@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZKTeco MB360 - Control de Asistencia</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- ==================== HEADER ==================== -->
+    <header class="header">
+        <div class="header-title">
+            <h1>ZKTeco MB360</h1>
+            <span class="header-subtitle">Control de Asistencia</span>
+        </div>
+        <div class="header-status">
+            <span id="status-indicator" class="status-dot disconnected"></span>
+            <span id="status-text">Desconectado</span>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- ==================== MENU LATERAL ==================== -->
+        <nav class="sidebar">
+            <ul class="menu">
+                <li class="menu-item active" data-section="dispositivo">
+                    <span class="menu-icon">&#9881;</span>
+                    Dispositivo
+                </li>
+                <li class="menu-item" data-section="usuarios">
+                    <span class="menu-icon">&#9823;</span>
+                    Usuarios
+                </li>
+                <li class="menu-item" data-section="asistencia">
+                    <span class="menu-icon">&#9742;</span>
+                    Asistencia
+                </li>
+                <li class="menu-item" data-section="huellas">
+                    <span class="menu-icon">&#9757;</span>
+                    Huellas
+                </li>
+            </ul>
+        </nav>
+
+        <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+        <main class="content">
+
+            <!-- ===== SECCION: DISPOSITIVO ===== -->
+            <section id="sec-dispositivo" class="section active">
+                <h2>Dispositivo</h2>
+
+                <!-- Formulario de conexion -->
+                <div class="card">
+                    <h3>Conexion</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="device-ip">IP del dispositivo</label>
+                            <input type="text" id="device-ip" value="192.168.1.201" placeholder="192.168.1.201">
+                        </div>
+                        <div class="form-group">
+                            <label for="device-port">Puerto</label>
+                            <input type="number" id="device-port" value="4370" placeholder="4370">
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button id="btn-connect" class="btn btn-primary" onclick="conectarDispositivo()">Conectar</button>
+                        <button id="btn-disconnect" class="btn btn-danger" onclick="desconectarDispositivo()" disabled>Desconectar</button>
+                        <button id="btn-restart" class="btn btn-warning" onclick="reiniciarDispositivo()" disabled>Reiniciar</button>
+                    </div>
+                </div>
+
+                <!-- Info del dispositivo -->
+                <div class="card" id="device-info-card" style="display:none;">
+                    <h3>Informacion del Dispositivo</h3>
+                    <div class="info-grid" id="device-info"></div>
+                </div>
+            </section>
+
+            <!-- ===== SECCION: USUARIOS ===== -->
+            <section id="sec-usuarios" class="section">
+                <h2>Usuarios del Reloj</h2>
+
+                <!-- Formulario para crear usuario -->
+                <div class="card">
+                    <h3>Nuevo Usuario</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="user-uid">UID</label>
+                            <input type="number" id="user-uid" placeholder="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="user-name">Nombre</label>
+                            <input type="text" id="user-name" placeholder="Juan Perez">
+                        </div>
+                        <div class="form-group">
+                            <label for="user-id">ID Empleado</label>
+                            <input type="text" id="user-id" placeholder="EMP001">
+                        </div>
+                        <div class="form-group">
+                            <label for="user-privilege">Privilegio</label>
+                            <select id="user-privilege">
+                                <option value="0">Usuario</option>
+                                <option value="14">Administrador</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="crearUsuario()">Crear Usuario</button>
+                        <button class="btn btn-secondary" onclick="listarUsuarios()">Actualizar Lista</button>
+                    </div>
+                </div>
+
+                <!-- Tabla de usuarios -->
+                <div class="card">
+                    <h3>Usuarios Registrados (<span id="user-count">0</span>)</h3>
+                    <div class="table-wrapper">
+                        <table id="users-table">
+                            <thead>
+                                <tr>
+                                    <th>UID</th>
+                                    <th>ID Empleado</th>
+                                    <th>Nombre</th>
+                                    <th>Privilegio</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-body">
+                                <tr><td colspan="5" class="empty-msg">Conecte el dispositivo para ver usuarios</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== SECCION: ASISTENCIA ===== -->
+            <section id="sec-asistencia" class="section">
+                <h2>Registros de Asistencia</h2>
+
+                <!-- Filtros -->
+                <div class="card">
+                    <h3>Filtros</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="filter-date">Fecha</label>
+                            <input type="date" id="filter-date">
+                        </div>
+                        <div class="form-group">
+                            <label for="filter-user">ID Usuario</label>
+                            <input type="text" id="filter-user" placeholder="Todos">
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="listarAsistencia()">Buscar</button>
+                        <button class="btn btn-secondary" onclick="exportarCSV()">Exportar CSV</button>
+                        <button class="btn btn-danger" onclick="limpiarAsistencia()">Limpiar Todo</button>
+                    </div>
+                </div>
+
+                <!-- Tabla de asistencia -->
+                <div class="card">
+                    <h3>Fichadas (<span id="attendance-count">0</span>)</h3>
+                    <div class="table-wrapper">
+                        <table id="attendance-table">
+                            <thead>
+                                <tr>
+                                    <th>ID Usuario</th>
+                                    <th>Fecha</th>
+                                    <th>Hora</th>
+                                    <th>Estado</th>
+                                    <th>Tipo</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendance-body">
+                                <tr><td colspan="5" class="empty-msg">Conecte el dispositivo para ver registros</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== SECCION: HUELLAS ===== -->
+            <section id="sec-huellas" class="section">
+                <h2>Gestion de Huellas Digitales</h2>
+
+                <div class="card">
+                    <h3>Consultar / Eliminar Huella</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fp-uid">UID del Usuario</label>
+                            <input type="number" id="fp-uid" placeholder="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="fp-finger">Dedo (0-9)</label>
+                            <input type="number" id="fp-finger" value="0" min="0" max="9">
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="consultarHuella()">Consultar</button>
+                        <button class="btn btn-danger" onclick="eliminarHuella()">Eliminar</button>
+                    </div>
+
+                    <!-- Resultado de huella -->
+                    <div id="fingerprint-result" class="result-box" style="display:none;"></div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICACIONES ==================== -->
+    <div id="toast-container"></div>
+
+    <!-- ==================== MODAL CONFIRMACION ==================== -->
+    <div id="modal-overlay" class="modal-overlay" style="display:none;">
+        <div class="modal">
+            <h3 id="modal-title">Confirmar</h3>
+            <p id="modal-message">Esta seguro?</p>
+            <div class="btn-group">
+                <button class="btn btn-danger" id="modal-confirm">Confirmar</button>
+                <button class="btn btn-secondary" onclick="cerrarModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+# ===========================================
+# ZKTeco Attendance - Docker Compose
+# ===========================================
+# Levanta dos servicios:
+#   - backend:  Flask API (puerto 5000 interno)
+#   - frontend: Nginx + archivos estaticos (puerto 80 -> 8085 en host)
+#
+# Uso:
+#   docker compose up --build
+#   Abrir http://localhost:8085 en el navegador
+
+services:
+  # --- Backend Flask + pyzk ---
+  backend:
+    build: ./backend
+    container_name: zkteco-backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    # Exponer puerto solo para debug directo; el frontend usa proxy interno
+    ports:
+      - "5001:5000"
+    # IMPORTANTE: network_mode "host" NO se usa porque en Windows
+    # Docker Desktop no lo soporta. En su lugar, el contenedor
+    # debe poder alcanzar la IP del reloj MB360 en la red local.
+    # Si el reloj esta en la misma red que la PC host, Docker Desktop
+    # enruta el trafico automaticamente.
+
+  # --- Frontend Nginx ---
+  frontend:
+    build: ./frontend
+    container_name: zkteco-frontend
+    restart: unless-stopped
+    ports:
+      - "8085:80"
+    depends_on:
+      - backend
